@@ -9,7 +9,7 @@ spec:
     name: app-io-bound
 
   updatePolicy:
-    updateMode: Off
+    updateMode: "Off"
 
   resourcePolicy:
     containerPolicies:
@@ -19,7 +19,7 @@ spec:
           - memory
         controlledValues: RequestsAndLimits
         minAllowed:
-          cpu: 500m
+          cpu: 100m
           memory: 256Mi
         maxAllowed:
           cpu: 2000m
