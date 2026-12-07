@@ -1,0 +1,26 @@
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: io-bound-vpa
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: app-io-bound
+
+  updatePolicy:
+    updateMode: Off
+
+  resourcePolicy:
+    containerPolicies:
+      - containerName: app-io-bound
+        controlledResources:
+          - cpu
+          - memory
+        controlledValues: RequestsAndLimits
+        minAllowed:
+          cpu: 500m
+          memory: 256Mi
+        maxAllowed:
+          cpu: 2000m
+          memory: 1.5Gi
