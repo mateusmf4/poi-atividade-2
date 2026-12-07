@@ -9,7 +9,7 @@ spec:
     name: app-io-bound
 
   updatePolicy:
-    updateMode: "Off"
+    updateMode: "InPlaceOrRecreate"
 
   resourcePolicy:
     containerPolicies:
