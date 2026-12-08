@@ -1,6 +1,7 @@
 import time
 import resource
-from flask import Flask, request, jsonify
+from flask import Flask, Response, g, request, jsonify
+from prometheus_client import CONTENT_TYPE_LATEST, Histogram, generate_latest
 
 app = Flask(__name__)
 
@@ -10,6 +11,36 @@ MAX_TEMPO_MS = 10000   # limite de segurança para o tempo de retenção
 
 # Usado pelo endpoint /reter para acumular memória entre requisições
 RETIDO = []
+
+# Mesmo nome da métrica do Spring (http_server_requests_seconds), para que as
+# regras do prometheus-adapter e os HPAs funcionem sem alteração.
+REQUISICOES = Histogram(
+    "http_server_requests_seconds",
+    "Duração das requisições HTTP",
+    ["method", "uri", "status"],
+    buckets=(0.005, 0.01, 0.025, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 5, 10),
+)
+IGNORAR = ("/metrics", "/health")
+
+
+@app.before_request
+def inicio_requisicao():
+    g.inicio = time.perf_counter()
+
+
+@app.after_request
+def fim_requisicao(resp):
+    if request.path not in IGNORAR and hasattr(g, "inicio"):
+        uri = request.url_rule.rule if request.url_rule else "NOT_FOUND"
+        REQUISICOES.labels(request.method, uri, resp.status_code).observe(
+            time.perf_counter() - g.inicio
+        )
+    return resp
+
+
+@app.get("/metrics")
+def metrics():
+    return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
 
 
 def rss_mb():
