@@ -3,3 +3,6 @@
 __pycache__/
 *.csv
 plot/out/
+data/
+ativ_5.2/*.png
+ativ_5.2/*.json

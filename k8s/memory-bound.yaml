@@ -15,18 +15,35 @@ spec:
       containers:
         - name: app-memory-bound
           image: mateusmf4/memory-bound-api
+          imagePullPolicy: Always
           ports:
             - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 768Mi   # 8 threads x 64 MB + base do Python
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: app-memory-bound
+  labels:
+    app: memory-bound-service
 spec:
   type: NodePort
   selector:
     app: memory-bound
   ports:
     - port: 8803
+      name: http
       targetPort: 8000
       nodePort: 30083

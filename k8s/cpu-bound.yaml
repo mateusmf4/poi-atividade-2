@@ -14,19 +14,36 @@ spec:
     spec:
       containers:
         - name: app-cpu-bound
-          image: fluiz22/cpu-bound-api
+          image: mateusmf4/cpu-bound-api
+          imagePullPolicy: Always
           ports:
             - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: 1000m
+              memory: 512Mi
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: app-cpu-bound
+  labels:
+    app: cpu-bound-service
 spec:
   type: NodePort
   selector:
     app: cpu-bound
   ports:
     - port: 8802
+      name: http
       targetPort: 8000
       nodePort: 30082
