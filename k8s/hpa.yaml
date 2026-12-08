@@ -11,6 +11,12 @@ spec:
   minReplicas: 1
   maxReplicas: 3
 
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+    scaleDown:
+      stabilizationWindowSeconds: 30
+
   metrics:
     - type: Pods
       pods:
